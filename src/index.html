@@ -32,7 +32,6 @@ button:hover{background:var(--mine)}
 #bar{min-height:112px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:start}
 #bar p{width:100%}
 #msg{min-height:26px;font-weight:700}#msg.bad{color:var(--red)}
-#gear button{min-height:44px;padding:4px 14px;font-weight:600}
 button:disabled{cursor:default;color:var(--soft);border-color:var(--edge);background:var(--rim)}
 li.none span{color:var(--soft)}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -59,7 +58,6 @@ li.me{background:var(--mine);border-radius:6px}
    <h1 tabindex="-1" id="who"></h1>
    <label for="dish">מה בא לך להביא לארוחה?</label>
    <input id="dish" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" aria-describedby="msg">
-   <div class="row" id="gear"></div>
    <p id="msg" role="status"></p>
    <div class="row"><button class="go" id="save">שמירה</button><button id="clear" type="button">מחיקה</button><button class="back" type="button">שם אחר</button></div>
   </form>
@@ -78,7 +76,7 @@ li.me{background:var(--mine);border-radius:6px}
 const ALIAS={'איתמר':'חיים'};
 const $=i=>document.getElementById(i), full=k=>k.tag?`${k.name} (${k.tag})`:k.name;
 const clean=s=>s.normalize('NFC').replace(/[^א-ת ]/g,'').trim().replace(/\s+/g,' ');
-let KIDS=[], gear=[], me=null, view='form', busy=false;
+let KIDS=[], me=null, view='form', busy=false;
 const kid=()=>KIDS.find(k=>k.id===me);
 
 const find=q=>{
@@ -103,23 +101,14 @@ const draw=()=>{
  $('bar').replaceChildren(...out);
 };
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
-const drawGear=()=>{
- const mine=kid()?.dish||'';
- $('gear').replaceChildren(...gear.map(g=>{
-  const b=chip(g.taken?`${g.name}: תפוס`:g.name,()=>{$('dish').value=g.name;say('');$('dish').focus()});
-  b.disabled=g.taken&&!mine.includes(g.name);
-  if(g.taken&&!b.disabled)b.textContent=g.name;
-  return b;
- }));
- $('clear').hidden=!mine;
-};
+const drawClear=()=>{$('clear').hidden=!kid()?.dish};
 const drawList=()=>$('list').replaceChildren(...[...KIDS].sort((a,b)=>full(a).localeCompare(full(b),'he')).map(k=>{
  const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');
  b.textContent=full(k);s.textContent=k.dish||'עוד לא נבחר';
  if(k.id===me)li.classList.add('me');if(!k.dish)li.classList.add('none');
  li.append(b,s);return li;
 }));
-const take=d=>{KIDS=d.kids;gear=d.gear;drawList();drawGear()};
+const take=d=>{KIDS=d.kids;drawList();drawClear()};
 const load=async()=>{
  try{
   const r=await fetch('/api/meal');if(!r.ok)throw 0;
@@ -132,7 +121,7 @@ const show=v=>{
  view=v;
  $('join').hidden=v==='all';$('all').hidden=v!=='all';
  $('form').hidden=v!=='form';$('done').hidden=v!=='done';
- drawList();drawGear();scrollTo(0,0);
+ drawList();drawClear();scrollTo(0,0);
  (v==='form'?$('name'):v==='done'?$('dish'):document.querySelector('#all h1')).focus();
 };
 const pick=k=>{me=k.id;$('who').textContent=`היי ${k.name}!`;$('dish').value=k.dish||'';say('');show('done')};

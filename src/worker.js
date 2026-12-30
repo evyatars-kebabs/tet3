@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import page from './index.html';
-import { GEAR, clean, keys, taken } from './rules.js';
+import { clean, keys, taken } from './rules.js';
 
 const KIDS = [
   { id: 'or-boy', name: 'אור', tag: 'בן' }, { id: 'or-girl', name: 'אור', tag: 'בת' },
@@ -16,11 +16,8 @@ export class Meal extends DurableObject {
   }
   rows() { return this.ctx.storage.sql.exec('SELECT kid, dish FROM dishes').toArray(); }
   state() {
-    const rows = this.rows(), by = new Map(rows.map(r => [r.kid, r.dish])), used = rows.flatMap(r => keys(r.dish));
-    return {
-      kids: KIDS.map(k => ({ ...k, dish: by.get(k.id) ?? null })),
-      gear: GEAR.map(name => ({ name, taken: used.includes(name) })),
-    };
+    const by = new Map(this.rows().map(r => [r.kid, r.dish]));
+    return { kids: KIDS.map(k => ({ ...k, dish: by.get(k.id) ?? null })) };
   }
   save(kid, dish) {
     const clash = dish && taken(dish, this.rows().filter(r => r.kid !== kid).map(r => r.dish));
