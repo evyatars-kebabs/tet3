@@ -41,6 +41,7 @@ li.none span{color:var(--soft)}
 ul{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:44px}
 li{break-inside:avoid;display:flex;justify-content:space-between;gap:16px;padding:9px 10px;border-bottom:1px solid var(--edge)}
 li b{flex:none}li span{text-align:end}
+#roi{display:flex;justify-content:space-between;gap:16px;margin-bottom:14px;padding:16px;border-radius:10px;background:#0a3cff;color:#fff;font-size:22px;font-weight:700;box-shadow:0 0 18px #2f7bff}
 li.me{background:var(--mine);border-radius:6px}
 @media(max-width:860px){.table svg{display:none}}
 </style></head><body>
@@ -68,6 +69,7 @@ li.me{background:var(--mine);border-radius:6px}
 
 <main id="all" hidden><div class="menu">
  <header><h1 tabindex="-1">מי מביא מה</h1><div class="row"><button id="copy" type="button">העתקת הרשימה</button><button class="back" type="button">חזרה לרישום</button></div></header>
+ <div id="roi"><b>רועי</b><span>שיעורי בית</span></div>
  <ul id="list"></ul>
 </div></main>
 
@@ -161,7 +163,7 @@ $('see').onclick=()=>show('all');
 $('clear').onclick=()=>send('');
 for(const b of document.querySelectorAll('.back'))b.onclick=()=>{me=null;$('name').value='';draw();show('form')};
 $('copy').onclick=async()=>{
- const text='הארוחה של ט3\n'+[...$('list').children].map(l=>`${l.children[0].textContent}: ${l.children[1].textContent}`).join('\n');
+ const text='הארוחה של ט3\n'+[$('roi'),...$('list').children].map(l=>`${l.children[0].textContent}: ${l.children[1].textContent}`).join('\n');
  let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false}
  $('copy').textContent=ok?'הרשימה הועתקה':'ההעתקה נכשלה';
  setTimeout(()=>$('copy').textContent='העתקת הרשימה',2000);
