@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <title>הארוחה של ט3</title>
-<meta name="claude:search" content="Class potluck sign-up in Hebrew for ט3. A pupil types a first name, picks it from the suggestions and sees which dish to bring, then the full list of names and dishes. Looks like a white plate on a red checked tablecloth. Also: food assignment list, class meal, רישום לארוחה כיתתית.">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
 <style>
@@ -31,7 +31,10 @@ button:hover{background:var(--mine)}
 :focus-visible{outline:3px solid #1b62d1;outline-offset:2px}
 #bar{min-height:112px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:start}
 #bar p{width:100%}
-.dish{font:400 clamp(32px,7vw,44px)/1.1 "Suez One",Georgia,serif;color:var(--red);text-wrap:balance}
+#msg{min-height:26px;font-weight:700}#msg.bad{color:var(--red)}
+#gear button{min-height:44px;padding:4px 14px;font-weight:600}
+button:disabled{cursor:default;color:var(--soft);border-color:var(--edge);background:var(--rim)}
+li.none span{color:var(--soft)}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #all{max-width:1040px;margin:0 auto;padding:32px 16px}
 .menu{background:var(--plate);padding:clamp(20px,4vw,44px);border-radius:6px;box-shadow:-10px 18px 0 rgb(50 0 10/.22)}
@@ -52,12 +55,14 @@ li.me{background:var(--mine);border-radius:6px}
    <input id="name" type="text" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="go">
    <div id="bar" aria-live="polite"></div>
   </form>
-  <div class="in" id="done" hidden>
+  <form class="in" id="done" autocomplete="off" hidden>
    <h1 tabindex="-1" id="who"></h1>
-   <p>המאכל שלך לארוחה:</p>
-   <p class="dish" id="dish"></p>
-   <div class="row"><button class="go" id="show" type="button">לרשימה המלאה</button><button class="back" type="button">שם אחר</button></div>
-  </div>
+   <label for="dish">מה בא לך להביא לארוחה?</label>
+   <input id="dish" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" aria-describedby="msg">
+   <div class="row" id="gear"></div>
+   <p id="msg" role="status"></p>
+   <div class="row"><button class="go" id="save">שמירה</button><button id="clear" type="button">מחיקה</button><button class="back" type="button">שם אחר</button></div>
+  </form>
  </div>
  <svg viewBox="0 0 80 460" aria-hidden="true"><path d="M12 10V110C12 150 28 160 30 190V436A10 10 0 0 0 50 436V190C52 160 68 150 68 110V10H60V100H52V10H44V100H36V10H28V100H20V10Z" fill="var(--steel)"/><path d="M30 190V436A10 10 0 0 0 37 446V190Z" fill="var(--steel2)"/></svg>
 </main>
@@ -69,43 +74,12 @@ li.me{background:var(--mine);border-radius:6px}
 
 <script>
 {
-// השיבוץ: כדי להחליף מאכל, משנים כאן את הטקסט שליד השם.
-const KIDS=[
- {name:'אור',tag:'בן',dish:'פיצה ביתית'},
- {name:'אור',tag:'בת',dish:'סלט פירות'},
- {name:'אורי',dish:'בורקס גבינה'},
- {name:'איתן',dish:'פשטידת תירס'},
- {name:'אביתר',dish:'חומוס ופיתות'},
- {name:'חיים',dish:'מקלות ירקות ומטבל'},
- {name:'יהודה',dish:'קוגל ירושלמי'},
- {name:'יובל',dish:'פסטה ברוטב עגבניות'},
- {name:'יותם',dish:'תפוחי אדמה בתנור'},
- {name:'לוטם',dish:'סלט ירקות קצוץ'},
- {name:'מרק',dish:'סלט תפוחי אדמה'},
- {name:'נדב',dish:'פלאפל'},
- {name:'ניר',dish:'אורז עם ירקות'},
- {name:'עומר',dish:'מיני לחמניות'},
- {name:'תום',dish:'קיש בטטה'},
- {name:'תלין',dish:'טאבולה'},
- {name:'אליאן',dish:'עלי גפן ממולאים'},
- {name:'הודיה',dish:'חלה וממרחים'},
- {name:'נעמה',dish:'סלט יווני'},
- {name:'אלה',dish:'עוגת שוקולד'},
- {name:'קרינה',dish:'בלינצ׳ס גבינה'},
- {name:'יוכבד',dish:'פשטידת ברוקולי'},
- {name:'נורן',dish:'מנאיש זעתר'},
- {name:'גבע',dish:'פלטת גבינות'},
- {name:'ליה',dish:'עוגיות שוקולד צ׳יפס'},
- {name:'נבו',dish:'אבטיח ומלון'},
- {name:'ניצן',dish:'מאפינס וניל'},
- {name:'עלמה',dish:'לימונדה ומיץ תפוזים'}
-];
 // שם שמקלידים ← השם שמוצע
 const ALIAS={'איתמר':'חיים'};
-
 const $=i=>document.getElementById(i), full=k=>k.tag?`${k.name} (${k.tag})`:k.name;
 const clean=s=>s.normalize('NFC').replace(/[^א-ת ]/g,'').trim().replace(/\s+/g,' ');
-let me=-1, view='form';
+let KIDS=[], gear=[], me=null, view='form', busy=false;
+const kid=()=>KIDS.find(k=>k.id===me);
 
 const find=q=>{
  if(!q)return[];
@@ -113,66 +87,95 @@ const find=q=>{
  for(const a in ALIAS)if(q.length>1&&a.startsWith(q))for(const k of KIDS)if(k.name===ALIAS[a]&&!hit.includes(k))hit.push(k);
  return hit;
 };
-const chip=(k,text)=>{
- const b=document.createElement('button');
- b.type='button';b.textContent=text;b.onclick=()=>pick(k);
- return b;
-};
+const chip=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b};
 const note=t=>{const p=document.createElement('p');p.textContent=t;return p};
 const draw=()=>{
  const q=clean($('name').value), hit=find(q), twins=hit.filter(k=>k.name===q&&k.tag), out=[];
- if(twins.length)out.push(note('אור, בן או בת?'),...twins.map(k=>{const b=chip(k,k.tag);b.className='go';return b}));
- const rest=hit.filter(k=>!twins.includes(k)), seen=new Set;
- for(const k of rest){
-  if(seen.has(k.name))continue;
+ if(twins.length)out.push(note('אור, בן או בת?'),...twins.map(k=>{const b=chip(k.tag,()=>pick(k));b.className='go';return b}));
+ const seen=new Set;
+ for(const k of hit){
+  if(twins.includes(k)||seen.has(k.name))continue;
   seen.add(k.name);
-  const b=chip(k,k.name);
   // שם שיש לו שני ילדים: קודם משלימים אותו, ואז שואלים בן או בת
-  if(k.tag)b.onclick=()=>{$('name').value=k.name;draw();$('bar').querySelector('button').focus()};
-  out.push(b);
+  out.push(chip(k.name,k.tag?()=>{$('name').value=k.name;draw();$('bar').querySelector('button').focus()}:()=>pick(k)));
  }
- if(q&&!hit.length)out.push(note('השם לא נמצא ברשימה. כדאי לבדוק את האיות.'));
+ if(q&&KIDS.length&&!hit.length)out.push(note('השם לא נמצא ברשימה. כדאי לבדוק את האיות.'));
  $('bar').replaceChildren(...out);
 };
-const show=(v,focus=true)=>{
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+const drawGear=()=>{
+ const mine=kid()?.dish||'';
+ $('gear').replaceChildren(...gear.map(g=>{
+  const b=chip(g.taken?`${g.name}: תפוס`:g.name,()=>{$('dish').value=g.name;say('');$('dish').focus()});
+  b.disabled=g.taken&&!mine.includes(g.name);
+  if(g.taken&&!b.disabled)b.textContent=g.name;
+  return b;
+ }));
+ $('clear').hidden=!mine;
+};
+const drawList=()=>$('list').replaceChildren(...[...KIDS].sort((a,b)=>full(a).localeCompare(full(b),'he')).map(k=>{
+ const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');
+ b.textContent=full(k);s.textContent=k.dish||'עוד לא נבחר';
+ if(k.id===me)li.classList.add('me');if(!k.dish)li.classList.add('none');
+ li.append(b,s);return li;
+}));
+const take=d=>{KIDS=d.kids;gear=d.gear;drawList();drawGear()};
+const load=async()=>{
+ try{
+  const r=await fetch('/api/meal');if(!r.ok)throw 0;
+  const first=!KIDS.length,d=await r.json();
+  if(busy)return;
+  take(d);if(first)draw();
+ }catch{if(!KIDS.length)$('bar').replaceChildren(note('אין חיבור לרשימה. מנסים שוב.'))}
+};
+const show=v=>{
  view=v;
  $('join').hidden=v==='all';$('all').hidden=v!=='all';
  $('form').hidden=v!=='form';$('done').hidden=v!=='done';
- if(me>=0){$('who').textContent=`היי ${KIDS[me].name}!`;$('dish').textContent=KIDS[me].dish}
- $('list').replaceChildren(...KIDS.map((k,i)=>({k,i})).sort((a,b)=>full(a.k).localeCompare(full(b.k),'he')).map(({k,i})=>{
-  const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');
-  b.textContent=full(k);s.textContent=k.dish;if(i===me)li.className='me';
-  li.append(b,s);return li;
- }));
- if(focus){scrollTo(0,0);(v==='form'?$('name'):document.querySelector(v==='all'?'#all h1':'#who')).focus()}
- save();
+ drawList();drawGear();scrollTo(0,0);
+ (v==='form'?$('name'):v==='done'?$('dish'):document.querySelector('#all h1')).focus();
 };
-const pick=k=>{me=KIDS.indexOf(k);show('done')};
-const save=()=>window.claude?.hot?.snapshot(()=>({view,me,text:$('name').value}));
+const pick=k=>{me=k.id;$('who').textContent=`היי ${k.name}!`;$('dish').value=k.dish||'';say('');show('done')};
+const send=async dish=>{
+ if(busy)return;
+ busy=true;$('save').disabled=$('clear').disabled=true;say('שומרים…');
+ try{
+  const r=await fetch('/api/meal',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kid:me,dish})});
+  const d=await r.json();
+  if(d.kids)take(d);
+  if(r.status===409)say(`${d.taken}: תפוס! צריך לבחור משהו אחר.`,true);
+  else if(r.status===400)say('צריך לכתוב שם של מאכל, עד 40 תווים.',true);
+  else if(!r.ok)throw 0;
+  else if(dish)show('all');
+  else{$('dish').value='';say('הבחירה נמחקה.')}
+ }catch{say('השמירה נכשלה. כדאי לנסות שוב.',true)}
+ busy=false;$('save').disabled=$('clear').disabled=false;
+};
 
-$('name').addEventListener('input',()=>{draw();save()});
+$('name').addEventListener('input',draw);
 $('form').addEventListener('submit',e=>{
  e.preventDefault();
- const b=[...$('bar').querySelectorAll('button')], q=clean($('name').value);
- const exact=KIDS.filter(k=>k.name===q);
+ const b=[...$('bar').querySelectorAll('button')], exact=KIDS.filter(k=>k.name===clean($('name').value));
  if(exact.length===1)pick(exact[0]);
  else if(exact.length>1)b[0].focus();
  else if(b.length===1)b[0].click();
  else if(b.length)b[0].focus();
 });
-$('show').onclick=()=>show('all');
-for(const b of document.querySelectorAll('.back'))b.onclick=()=>{me=-1;$('name').value='';draw();show('form')};
+$('dish').addEventListener('input',()=>say(''));
+$('done').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v=$('dish').value.trim();
+ v?send(v):say('צריך לכתוב מה מביאים.',true);
+});
+$('clear').onclick=()=>send('');
+for(const b of document.querySelectorAll('.back'))b.onclick=()=>{me=null;$('name').value='';draw();show('form')};
 $('copy').onclick=async()=>{
  const text='הארוחה של ט3\n'+[...$('list').children].map(l=>`${l.children[0].textContent}: ${l.children[1].textContent}`).join('\n');
  let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false}
  $('copy').textContent=ok?'הרשימה הועתקה':'ההעתקה נכשלה';
  setTimeout(()=>$('copy').textContent='העתקת הרשימה',2000);
 };
-const start=d=>{
- if(d?.text)$('name').value=d.text;
- if(KIDS[d?.me])me=d.me;
- draw();show(me<0&&d?.view==='done'?'form':d?.view||'form',false);
-};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+load();
+setInterval(()=>{if(!document.hidden&&!busy)load()},8000);
 }
 </script></body></html>

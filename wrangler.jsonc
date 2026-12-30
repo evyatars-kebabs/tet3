@@ -1,0 +1,8 @@
+{
+  "name": "tet3-meal",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-01-01",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "durable_objects": { "bindings": [{ "name": "MEAL", "class_name": "Meal" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meal"] }]
+}
