@@ -53,6 +53,7 @@ li.me{background:var(--mine);border-radius:6px}
    <label for="name">מה השם הפרטי שלך?</label>
    <input id="name" type="text" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="go">
    <div id="bar" aria-live="polite"></div>
+   <div class="row"><button id="see" type="button">לרשימה המלאה</button></div>
   </form>
   <form class="in" id="done" autocomplete="off" hidden>
    <h1 tabindex="-1" id="who"></h1>
@@ -81,14 +82,14 @@ const kid=()=>KIDS.find(k=>k.id===me);
 
 const find=q=>{
  if(!q)return[];
- const hit=KIDS.filter(k=>k.name.startsWith(q));
+ const hit=KIDS.filter(k=>clean(k.name).startsWith(q));
  for(const a in ALIAS)if(q.length>1&&a.startsWith(q))for(const k of KIDS)if(k.name===ALIAS[a]&&!hit.includes(k))hit.push(k);
  return hit;
 };
 const chip=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b};
 const note=t=>{const p=document.createElement('p');p.textContent=t;return p};
 const draw=()=>{
- const q=clean($('name').value), hit=find(q), twins=hit.filter(k=>k.name===q&&k.tag), out=[];
+ const q=clean($('name').value), hit=find(q), twins=hit.filter(k=>clean(k.name)===q&&k.tag), out=[];
  if(twins.length)out.push(note('אור, בן או בת?'),...twins.map(k=>{const b=chip(k.tag,()=>pick(k));b.className='go';return b}));
  const seen=new Set;
  for(const k of hit){
@@ -144,7 +145,7 @@ const send=async dish=>{
 $('name').addEventListener('input',draw);
 $('form').addEventListener('submit',e=>{
  e.preventDefault();
- const b=[...$('bar').querySelectorAll('button')], exact=KIDS.filter(k=>k.name===clean($('name').value));
+ const b=[...$('bar').querySelectorAll('button')], exact=KIDS.filter(k=>clean(k.name)===clean($('name').value));
  if(exact.length===1)pick(exact[0]);
  else if(exact.length>1)b[0].focus();
  else if(b.length===1)b[0].click();
@@ -156,6 +157,7 @@ $('done').addEventListener('submit',e=>{
  const v=$('dish').value.trim();
  v?send(v):say('צריך לכתוב מה מביאים.',true);
 });
+$('see').onclick=()=>show('all');
 $('clear').onclick=()=>send('');
 for(const b of document.querySelectorAll('.back'))b.onclick=()=>{me=null;$('name').value='';draw();show('form')};
 $('copy').onclick=async()=>{
