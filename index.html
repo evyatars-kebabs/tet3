@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>הארוחה של ט3</title>
+<meta name="claude:search" content="Class potluck sign-up in Hebrew for ט3. A pupil types a first name, picks it from the suggestions and sees which dish to bring, then the full list of names and dishes. Looks like a white plate on a red checked tablecloth. Also: food assignment list, class meal, רישום לארוחה כיתתית.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
+<style>
+:root{color-scheme:light;--cloth:#fff;--check:rgb(214 40 40/.5);--plate:#fff;--rim:#f1ece6;--edge:#d9d0c6;--ink:#2b1216;--soft:#6d5356;--red:#c81e2b;--mine:#ffd84d;--steel:#e9edf0;--steel2:#aab3ba}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--cloth:#4a0d15;--check:rgb(20 2 6/.45);--plate:#fbf6f0;--rim:#e9e0d6;--edge:#cbbfb2}}
+:root[data-theme=dark]{--cloth:#4a0d15;--check:rgb(20 2 6/.45);--plate:#fbf6f0;--rim:#e9e0d6;--edge:#cbbfb2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:17px/1.5 Assistant,Arial,sans-serif;overflow-x:clip;background:
+ repeating-linear-gradient(90deg,var(--check) 0 36px,transparent 36px 72px),
+ repeating-linear-gradient(var(--check) 0 36px,transparent 36px 72px),var(--cloth)}
+h1{font:400 clamp(34px,6vw,46px)/1.08 "Suez One",Georgia,serif;margin:0;outline:0;text-wrap:balance}
+p{margin:0}
+.table{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;gap:28px;overflow:clip;padding-block:24px}
+.table svg{height:460px;flex:none;filter:drop-shadow(-5px 9px 3px rgb(50 0 10/.3))}
+.plate{flex:none;width:max(min(620px,128vw),470px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(closest-side,var(--plate) 0 78%,var(--edge) 78.6%,var(--rim) 81% 97%,var(--edge) 100%);
+ box-shadow:-10px 18px 0 rgb(50 0 10/.22)}
+.in{width:min(82vw,370px);text-align:center;display:grid;gap:14px}
+label{font-weight:600}
+input,button{font:inherit;color:inherit;min-height:48px;border-radius:12px}
+input{width:100%;font-size:22px;text-align:center;background:#fff;border:2px solid var(--ink);padding:6px 14px}
+button{cursor:pointer;font-weight:700;border:2px solid var(--ink);background:#fff;padding:6px 20px}
+button:hover{background:var(--mine)}
+.go{background:var(--red);border-color:var(--red);color:#fff}.go:hover{background:#9f1420}
+:focus-visible{outline:3px solid #1b62d1;outline-offset:2px}
+#bar{min-height:112px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:start}
+#bar p{width:100%}
+.dish{font:400 clamp(32px,7vw,44px)/1.1 "Suez One",Georgia,serif;color:var(--red);text-wrap:balance}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#all{max-width:1040px;margin:0 auto;padding:32px 16px}
+.menu{background:var(--plate);padding:clamp(20px,4vw,44px);border-radius:6px;box-shadow:-10px 18px 0 rgb(50 0 10/.22)}
+.menu header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-bottom:20px}
+ul{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:44px}
+li{break-inside:avoid;display:flex;justify-content:space-between;gap:16px;padding:9px 10px;border-bottom:1px solid var(--edge)}
+li b{flex:none}li span{text-align:end}
+li.me{background:var(--mine);border-radius:6px}
+@media(max-width:860px){.table svg{display:none}}
+</style></head><body>
+
+<main id="join" class="table">
+ <svg viewBox="0 0 60 460" aria-hidden="true"><path d="M20 10C48 30 52 170 44 250H20Z" fill="var(--steel)"/><path d="M20 10V250H27V20Z" fill="var(--steel2)"/><rect x="18" y="246" width="28" height="204" rx="13" fill="var(--steel)"/><rect x="18" y="246" width="9" height="204" rx="4.5" fill="var(--steel2)"/></svg>
+ <div class="plate">
+  <form class="in" id="form" autocomplete="off">
+   <h1 tabindex="-1">הארוחה של ט3</h1>
+   <label for="name">מה השם הפרטי שלך?</label>
+   <input id="name" type="text" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="go">
+   <div id="bar" aria-live="polite"></div>
+  </form>
+  <div class="in" id="done" hidden>
+   <h1 tabindex="-1" id="who"></h1>
+   <p>המאכל שלך לארוחה:</p>
+   <p class="dish" id="dish"></p>
+   <div class="row"><button class="go" id="show" type="button">לרשימה המלאה</button><button class="back" type="button">שם אחר</button></div>
+  </div>
+ </div>
+ <svg viewBox="0 0 80 460" aria-hidden="true"><path d="M12 10V110C12 150 28 160 30 190V436A10 10 0 0 0 50 436V190C52 160 68 150 68 110V10H60V100H52V10H44V100H36V10H28V100H20V10Z" fill="var(--steel)"/><path d="M30 190V436A10 10 0 0 0 37 446V190Z" fill="var(--steel2)"/></svg>
+</main>
+
+<main id="all" hidden><div class="menu">
+ <header><h1 tabindex="-1">מי מביא מה</h1><div class="row"><button id="copy" type="button">העתקת הרשימה</button><button class="back" type="button">חזרה לרישום</button></div></header>
+ <ul id="list"></ul>
+</div></main>
+
+<script>
+{
+// השיבוץ: כדי להחליף מאכל, משנים כאן את הטקסט שליד השם.
+const KIDS=[
+ {name:'אור',tag:'בן',dish:'פיצה ביתית'},
+ {name:'אור',tag:'בת',dish:'סלט פירות'},
+ {name:'אורי',dish:'בורקס גבינה'},
+ {name:'איתן',dish:'פשטידת תירס'},
+ {name:'אביתר',dish:'חומוס ופיתות'},
+ {name:'חיים',dish:'מקלות ירקות ומטבל'},
+ {name:'יהודה',dish:'קוגל ירושלמי'},
+ {name:'יובל',dish:'פסטה ברוטב עגבניות'},
+ {name:'יותם',dish:'תפוחי אדמה בתנור'},
+ {name:'לוטם',dish:'סלט ירקות קצוץ'},
+ {name:'מרק',dish:'סלט תפוחי אדמה'},
+ {name:'נדב',dish:'פלאפל'},
+ {name:'ניר',dish:'אורז עם ירקות'},
+ {name:'עומר',dish:'מיני לחמניות'},
+ {name:'תום',dish:'קיש בטטה'},
+ {name:'תלין',dish:'טאבולה'},
+ {name:'אליאן',dish:'עלי גפן ממולאים'},
+ {name:'הודיה',dish:'חלה וממרחים'},
+ {name:'נעמה',dish:'סלט יווני'},
+ {name:'אלה',dish:'עוגת שוקולד'},
+ {name:'קרינה',dish:'בלינצ׳ס גבינה'},
+ {name:'יוכבד',dish:'פשטידת ברוקולי'},
+ {name:'נורן',dish:'מנאיש זעתר'},
+ {name:'גבע',dish:'פלטת גבינות'},
+ {name:'ליה',dish:'עוגיות שוקולד צ׳יפס'},
+ {name:'נבו',dish:'אבטיח ומלון'},
+ {name:'ניצן',dish:'מאפינס וניל'},
+ {name:'עלמה',dish:'לימונדה ומיץ תפוזים'}
+];
+// שם שמקלידים ← השם שמוצע
+const ALIAS={'איתמר':'חיים'};
+
+const $=i=>document.getElementById(i), full=k=>k.tag?`${k.name} (${k.tag})`:k.name;
+const clean=s=>s.normalize('NFC').replace(/[^א-ת ]/g,'').trim().replace(/\s+/g,' ');
+let me=-1, view='form';
+
+const find=q=>{
+ if(!q)return[];
+ const hit=KIDS.filter(k=>k.name.startsWith(q));
+ for(const a in ALIAS)if(q.length>1&&a.startsWith(q))for(const k of KIDS)if(k.name===ALIAS[a]&&!hit.includes(k))hit.push(k);
+ return hit;
+};
+const chip=(k,text)=>{
+ const b=document.createElement('button');
+ b.type='button';b.textContent=text;b.onclick=()=>pick(k);
+ return b;
+};
+const note=t=>{const p=document.createElement('p');p.textContent=t;return p};
+const draw=()=>{
+ const q=clean($('name').value), hit=find(q), twins=hit.filter(k=>k.name===q&&k.tag), out=[];
+ if(twins.length)out.push(note('אור, בן או בת?'),...twins.map(k=>{const b=chip(k,k.tag);b.className='go';return b}));
+ const rest=hit.filter(k=>!twins.includes(k)), seen=new Set;
+ for(const k of rest){
+  if(seen.has(k.name))continue;
+  seen.add(k.name);
+  const b=chip(k,k.name);
+  // שם שיש לו שני ילדים: קודם משלימים אותו, ואז שואלים בן או בת
+  if(k.tag)b.onclick=()=>{$('name').value=k.name;draw();$('bar').querySelector('button').focus()};
+  out.push(b);
+ }
+ if(q&&!hit.length)out.push(note('השם לא נמצא ברשימה. כדאי לבדוק את האיות.'));
+ $('bar').replaceChildren(...out);
+};
+const show=(v,focus=true)=>{
+ view=v;
+ $('join').hidden=v==='all';$('all').hidden=v!=='all';
+ $('form').hidden=v!=='form';$('done').hidden=v!=='done';
+ if(me>=0){$('who').textContent=`היי ${KIDS[me].name}!`;$('dish').textContent=KIDS[me].dish}
+ $('list').replaceChildren(...KIDS.map((k,i)=>({k,i})).sort((a,b)=>full(a.k).localeCompare(full(b.k),'he')).map(({k,i})=>{
+  const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');
+  b.textContent=full(k);s.textContent=k.dish;if(i===me)li.className='me';
+  li.append(b,s);return li;
+ }));
+ if(focus){scrollTo(0,0);(v==='form'?$('name'):document.querySelector(v==='all'?'#all h1':'#who')).focus()}
+ save();
+};
+const pick=k=>{me=KIDS.indexOf(k);show('done')};
+const save=()=>window.claude?.hot?.snapshot(()=>({view,me,text:$('name').value}));
+
+$('name').addEventListener('input',()=>{draw();save()});
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const b=[...$('bar').querySelectorAll('button')], q=clean($('name').value);
+ const exact=KIDS.filter(k=>k.name===q);
+ if(exact.length===1)pick(exact[0]);
+ else if(exact.length>1)b[0].focus();
+ else if(b.length===1)b[0].click();
+ else if(b.length)b[0].focus();
+});
+$('show').onclick=()=>show('all');
+for(const b of document.querySelectorAll('.back'))b.onclick=()=>{me=-1;$('name').value='';draw();show('form')};
+$('copy').onclick=async()=>{
+ const text='הארוחה של ט3\n'+[...$('list').children].map(l=>`${l.children[0].textContent}: ${l.children[1].textContent}`).join('\n');
+ let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false}
+ $('copy').textContent=ok?'הרשימה הועתקה':'ההעתקה נכשלה';
+ setTimeout(()=>$('copy').textContent='העתקת הרשימה',2000);
+};
+const start=d=>{
+ if(d?.text)$('name').value=d.text;
+ if(KIDS[d?.me])me=d.me;
+ draw();show(me<0&&d?.view==='done'?'form':d?.view||'form',false);
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script></body></html>
